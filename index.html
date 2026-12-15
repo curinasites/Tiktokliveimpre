@@ -1,0 +1,1076 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Impressora Live do Frzin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f2fb; --card:#ffffff; --card2:#efeafd; --ink:#1d1730; --muted:#655d7d;
+    --line:#ddd5f2; --purple:#7c3aed; --purple2:#5b21b6; --pink:#e11d63; --cyan:#0284c7;
+    --ok:#15803d; --warn:#b45309; --bad:#dc2626; --paper:#fffdf4; --paper-ink:#191919;
+    --shadow:0 10px 30px rgba(76,29,149,.12);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d0a1a; --card:#1a1530; --card2:#241c42; --ink:#f3f0ff; --muted:#b3a9d6;
+      --line:#372c5e; --purple:#a78bfa; --purple2:#8b5cf6; --pink:#fb7185; --cyan:#38bdf8;
+      --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  main{max-width:1060px;margin:0 auto;padding:18px 16px 40px}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0}
+  h1{font-size:clamp(1.45rem,5vw,2.1rem);line-height:1.15;letter-spacing:-.02em}
+  h1 .neon{color:var(--purple)}
+  .lead{color:var(--muted);margin:8px 0 0;line-height:1.5;max-width:62ch}
+  .grid{display:grid;gap:16px;margin-top:18px}
+  @media(min-width:860px){.grid{grid-template-columns:1fr 1fr;align-items:start}.span2{grid-column:span 2}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+  .card h2{font-size:1.12rem;display:flex;align-items:center;gap:10px}
+  .card h2 svg{flex:none;color:var(--purple)}
+  .sub{color:var(--muted);line-height:1.5;margin:8px 0 0;font-size:.95rem}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--card2);
+    border-radius:999px;padding:7px 12px;font-size:.86rem;font-weight:600;min-height:36px}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none}
+  .dot.on{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 22%,transparent)}
+  .dot.wait{background:var(--warn)}
+  button,input,select{font:inherit;color:inherit}
+  button{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card2);
+    padding:12px 16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .primary{background:linear-gradient(135deg,var(--purple2),var(--pink));color:#fff;border:none;width:100%;font-size:1.05rem;padding:15px}
+  .rose{background:color-mix(in srgb,var(--pink) 14%,var(--card));border-color:color-mix(in srgb,var(--pink) 45%,var(--line))}
+  .likes{background:color-mix(in srgb,var(--cyan) 13%,var(--card));border-color:color-mix(in srgb,var(--cyan) 45%,var(--line))}
+  .gift{background:color-mix(in srgb,var(--purple) 15%,var(--card));border-color:color-mix(in srgb,var(--purple) 50%,var(--line))}
+  .btnrow{display:grid;gap:10px;margin-top:14px}
+  @media(min-width:560px){.btnrow.three{grid-template-columns:repeat(3,1fr)}.btnrow.two{grid-template-columns:1fr 1fr}}
+  .btnrow button{flex-direction:column;gap:5px;padding:14px 10px;text-align:center}
+  button small{font-weight:500;color:var(--muted);line-height:1.35}
+  label{display:block;font-weight:700;font-size:.92rem;margin:14px 0 6px}
+  input[type=text],input[type=password],input[type=number],select{
+    width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);
+    padding:11px 13px;outline:none}
+  input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px color-mix(in srgb,var(--purple) 25%,transparent)}
+  .two-col{display:grid;gap:12px}
+  @media(min-width:560px){.two-col{grid-template-columns:1fr 1fr}}
+  .note{border:1px dashed color-mix(in srgb,var(--warn) 60%,var(--line));border-radius:14px;
+    padding:12px 14px;margin-top:14px;line-height:1.5;font-size:.93rem;background:color-mix(in srgb,var(--warn) 8%,var(--card))}
+  .note strong{color:var(--warn)}
+  .msg{margin-top:12px;line-height:1.5;font-size:.94rem;min-height:1.4em}
+  .msg.err{color:var(--bad)} .msg.ok{color:var(--ok)}
+  /* paper preview */
+  .paper-wrap{display:flex;justify-content:center;padding:8px 0 2px}
+  .paper{background:var(--paper);color:var(--paper-ink);width:min(300px,86vw);padding:20px 18px 26px;
+    font-family:"IBM Plex Mono",ui-monospace,monospace;text-align:center;position:relative;
+    box-shadow:0 14px 34px rgba(0,0,0,.28);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 8px),95% 100%,90% calc(100% - 8px),85% 100%,80% calc(100% - 8px),75% 100%,70% calc(100% - 8px),65% 100%,60% calc(100% - 8px),55% 100%,50% calc(100% - 8px),45% 100%,40% calc(100% - 8px),35% 100%,30% calc(100% - 8px),25% 100%,20% calc(100% - 8px),15% 100%,10% calc(100% - 8px),5% 100%,0 calc(100% - 8px))}
+  .paper .brand{font-weight:700;letter-spacing:.14em;font-size:.8rem}
+  .paper .rule{border-top:2px dashed #999;margin:12px 0}
+  .paper .reason{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em}
+  .paper .pname{font-size:1.55rem;font-weight:700;line-height:1.2;margin:8px 0 2px;word-break:break-word}
+  .paper .phandle{font-size:.95rem}
+  .paper .ptime{font-size:.78rem;color:#555;margin-top:10px}
+  .paper img,.paper canvas{width:100%;height:auto;display:block;image-rendering:pixelated;border:1px solid #ddd;margin-top:10px;background:#fff}
+  .paper .empty{color:#777;font-size:.9rem;line-height:1.5;padding:14px 0}
+  /* queue */
+  .queue{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:9px}
+  .queue li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:11px 12px;background:var(--bg)}
+  .queue .grow{flex:1;min-width:0}
+  .queue .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .queue .s{color:var(--muted);font-size:.86rem;margin-top:2px}
+  .status{font-size:.78rem;font-weight:800;border-radius:999px;padding:5px 10px;flex:none}
+  .st-wait{background:color-mix(in srgb,var(--warn) 18%,var(--card));color:var(--warn)}
+  .st-print{background:color-mix(in srgb,var(--cyan) 18%,var(--card));color:var(--cyan)}
+  .st-done{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
+  .st-err{background:color-mix(in srgb,var(--bad) 16%,var(--card));color:var(--bad)}
+  .icon-btn{min-height:40px;min-width:40px;padding:8px;border-radius:10px}
+  .empty-queue{color:var(--muted);line-height:1.5;margin-top:12px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .stat b{font-family:Sora,sans-serif;font-size:1.4rem;display:block}
+  .stat span{color:var(--muted);font-size:.8rem}
+  .bar{height:12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width .3s}
+  .file-label{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;border:1.5px dashed var(--purple);
+    border-radius:14px;padding:12px;cursor:pointer;font-weight:700;margin-top:14px;text-align:center}
+  input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+  input[type=range]{width:100%;min-height:44px;accent-color:var(--purple)}
+  .keyrow{display:flex;gap:8px}.keyrow input{flex:1}
+  .steps{margin:12px 0 0;padding-left:22px;line-height:1.65;color:var(--muted)}
+  .steps b{color:var(--ink)}
+  .events{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:340px;overflow-y:auto}
+  .events li{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg);
+    font-size:.92rem;line-height:1.45;word-break:break-word}
+  .events .etime{color:var(--muted);font-size:.8rem;font-weight:700;margin-right:8px}
+  .hidden{display:none!important}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Impressora da live <span class="neon">do Frzin</span></h1>
+  <p class="lead">Protótipo para a tua <strong>Mini Printer MPT-II (58&nbsp;mm)</strong>: qualquer presente imprime o nome da pessoa, o @ e um agradecimento citando o presente que ela mandou. A partir da <strong>capivarinha (30 moedas)</strong>, imprime a foto dela também. Quem seguir ou curtir 100 vezes ganha papelzinho de agradecimento.</p>
+
+  <div class="pills" aria-live="polite">
+    <span class="pill"><span class="dot" id="printerDot"></span><span id="printerPill">Impressora: desconectada</span></span>
+    <span class="pill"><span class="dot" id="liveDot"></span><span id="livePill">Live do TikTok: desconectada</span></span>
+  </div>
+
+  <div class="grid">
+
+    <!-- CONECTAR -->
+    <section class="card">
+      <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>1. Conectar a impressora</h2>
+      <p class="sub">Liga a MPT-II, deixa ela perto do celular e toca no botão. Funciona melhor no <strong>Chrome do Android</strong>. Na lista que abrir, escolhe a impressora (geralmente aparece como “Mini Printer” ou parecido).</p>
+      <div style="margin-top:16px">
+        <button class="primary" id="connectBtn" type="button">Conectar impressora</button>
+        <div class="btnrow two">
+          <button id="testBtn" type="button" disabled>Teste rápido<small>imprime “FRZIN OK”</small></button>
+          <button id="disconnectBtn" type="button" disabled>Desconectar<small>encerrar o Bluetooth</small></button>
+        </div>
+      </div>
+      <p class="msg" id="btMsg" aria-live="polite"></p>
+      <div class="note"><strong>Se ela não aparecer na lista:</strong> muitas MPT-II usam Bluetooth comum (clássico), e o navegador só conversa com Bluetooth LE. Isso é limitação do modelo, não erro teu — nesse caso a gente parte para um aplicativo Android de verdade na etapa seguinte. Os testes abaixo funcionam mesmo sem conectar: eles entram na fila e mostram a prévia do papel.</div>
+    </section>
+
+    <!-- PREVIA -->
+    <section class="card">
+      <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Prévia do papel (58&nbsp;mm)</h2>
+      <p class="sub">É assim que vai sair na impressora: 384 pontinhos de largura, preto e branco.</p>
+      <div class="paper-wrap">
+        <div class="paper" id="paper">
+          <div class="brand">* LIVE DO FRZIN *</div>
+          <div class="rule"></div>
+          <div class="empty" id="paperEmpty">Nada impresso ainda.<br>Toca num teste aqui embaixo<br>pra ver o papelzinho.</div>
+          <div id="paperBody" class="hidden">
+            <div class="reason" id="paperReason"></div>
+            <div class="pname" id="paperName"></div>
+            <div class="phandle" id="paperHandle"></div>
+            <img id="paperImg" class="hidden" alt="Foto convertida para preto e branco, como vai sair na impressora">
+            <div class="ptime" id="paperTime"></div>
+          </div>
+          <div class="rule"></div>
+          <div class="brand">OBRIGADO!</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="statPrinted">0</b><span>impressos</span></div>
+        <div class="stat"><b id="statQueue">0</b><span>na fila</span></div>
+        <div class="stat"><b id="statLikes">0</b><span>curtidas juntadas</span></div>
+      </div>
+    </section>
+
+    <!-- TESTES / SIMULADOR -->
+    <section class="card span2">
+      <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.5-9C.9 8.9 2.6 5 6.2 5c2 0 3.4 1.1 4.3 2.4h3c.9-1.3 2.3-2.4 4.3-2.4 3.6 0 5.3 3.9 3.7 7C19 16.4 12 21 12 21Z" transform="scale(.92) translate(1 0)"/></svg>2. Testar e simular a live</h2>
+      <p class="sub">Escreve o nome de quem “mandou” o presente, escolhe qual presente foi e toca nos botões. O app sabe qual presente é pelo nome e pelas moedas: abaixo de 30 moedas imprime só o nome com o agradecimento; da capivarinha (30 moedas) pra cima, imprime a foto junto. É um simulador: nenhum presente de verdade está chegando ainda.</p>
+
+      <div class="two-col">
+        <div>
+          <label for="viewerName">Nome da pessoa</label>
+          <input type="text" id="viewerName" value="Maria Clara" maxlength="40" autocomplete="off">
+        </div>
+        <div>
+          <label for="viewerHandle">@ da pessoa</label>
+          <input type="text" id="viewerHandle" value="mariaclara.oficial" maxlength="40" autocomplete="off">
+        </div>
+      </div>
+      <button id="randomBtn" type="button" style="margin-top:12px;width:100%">Sortear outro espectador de mentirinha</button>
+
+      <div class="btnrow three">
+        <button class="likes" id="followBtn" type="button">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+          Seguiu a live
+          <small>imprime agradecimento por seguir</small>
+        </button>
+        <button class="likes" id="likesBtn" type="button">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.4 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3.4 1-4.5 2.5C10.9 4 9.3 3 7.5 3A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.1 3 5.5l7 7Z"/></svg>
+          <span id="likesBtnLabel">Curtiu 100 vezes</span>
+          <small>imprime o nome agradecendo</small>
+        </button>
+        <button class="rose" id="roseBtn" type="button">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M12 3.8c1.8.2 3 1.6 3 3.2M12 10.2c-1.8-.2-3-1.6-3-3.2M12 10.5V21"/><path d="M12 16c-3 0-5-2-5-5 3 0 5 2 5 5Z"/></svg>
+          Mandou rosinha
+          <small>1 moeda - imprime o nome e agradece</small>
+        </button>
+      </div>
+
+      <label for="giftPreset">Presente que a pessoa mandou</label>
+      <select id="giftPreset">
+        <option value="rosinha">Rosinha - 1 moeda (só o nome)</option>
+        <option value="capivarinha" selected>Capivarinha - 30 moedas (imprime a foto)</option>
+        <option value="maior">Presente maior - 150 moedas (imprime a foto)</option>
+        <option value="custom">Outro presente (escreve o nome e as moedas)</option>
+      </select>
+      <div class="two-col">
+        <div>
+          <label for="giftName">Nome do presente</label>
+          <input type="text" id="giftName" value="Capivarinha" maxlength="40" autocomplete="off">
+        </div>
+        <div>
+          <label for="giftCoins">Moedas do presente</label>
+          <input type="number" id="giftCoins" value="30" min="1" max="100000" inputmode="numeric">
+        </div>
+      </div>
+      <p class="sub" id="giftHint"></p>
+      <button class="gift" id="giftBtn" type="button" style="width:100%;margin-top:12px;flex-direction:column;gap:5px;padding:14px 10px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9"/><path d="M12 8v13"/><path d="M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z"/></svg>
+        Mandar esse presente
+        <small id="giftBtnSub"></small>
+      </button>
+
+      <div style="margin-top:6px">
+        <label>Curtidas juntadas dessa pessoa</label>
+        <div class="bar" aria-hidden="true"><i id="likesBar"></i></div>
+        <p class="sub"><span id="likesCount">0</span> de <span id="likesGoal">100</span> — ao completar, imprime o nome agradecendo sozinho.</p>
+        <button id="tapLikesBtn" type="button" style="width:100%">Simular +10 curtidas</button>
+      </div>
+
+      <label class="file-label" for="photoInput">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        <span id="photoLabel">Escolher uma foto do celular pra testar</span>
+      </label>
+      <input type="file" id="photoInput" accept="image/*">
+      <p class="sub">Sem foto escolhida, o presente maior imprime as iniciais do nome. Com foto, ela é convertida pra preto e branco pontilhado, do jeitinho que a térmica imprime.</p>
+      <label for="brightness">Foto mais clara ou mais escura</label>
+      <input type="range" id="brightness" min="-70" max="70" value="0">
+      <canvas id="photoCanvas" width="384" height="384" class="hidden" aria-hidden="true"></canvas>
+    </section>
+
+    <!-- FILA -->
+    <section class="card">
+      <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>Fila de impressão</h2>
+      <p class="sub">Um papelzinho de cada vez, na ordem que chegou. Sem impressora conectada, eles esperam aqui — quando conectar, a fila anda sozinha.</p>
+      <ul class="queue" id="queueList"></ul>
+      <p class="empty-queue" id="queueEmpty">A fila está vazia.</p>
+      <button id="clearBtn" type="button" style="margin-top:14px;width:100%">Limpar os já impressos</button>
+    </section>
+
+    <!-- CONFIG -->
+    <section class="card">
+      <h2><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1Z"/></svg>3. Live de verdade e configurações</h2>
+
+      <label for="tiktokHandle">Teu @ do TikTok</label>
+      <input type="text" id="tiktokHandle" value="frzin_oficial" maxlength="40" autocomplete="off">
+
+      <div class="two-col">
+        <div>
+          <label for="coinLimit">Foto a partir de quantas moedas?</label>
+          <input type="number" id="coinLimit" value="30" min="1" max="100000" inputmode="numeric">
+        </div>
+        <div>
+          <label for="likeLimit">Nome a cada quantas curtidas?</label>
+          <input type="number" id="likeLimit" value="100" min="1" max="100000" inputmode="numeric">
+        </div>
+      </div>
+      <p class="sub">O padrão é <strong>30 moedas, o valor da capivarinha</strong>: presente de 30 moedas pra cima imprime a foto da pessoa junto com o nome, o @ e o agradecimento. Abaixo de 30 moedas, imprime só o nome, o @ e o agradecimento citando o presente, sem foto.</p>
+
+      <label for="eulerKey">Chave do EulerStream</label>
+      <div class="keyrow">
+        <input type="password" id="eulerKey" placeholder="Cola a chave aqui quando tiver" autocomplete="off">
+        <button class="icon-btn" id="toggleKey" type="button" aria-label="Mostrar ou esconder a chave">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <p class="sub" id="keyStatus">A chave fica só nesta tela, neste aparelho, e é usada só pra conectar na tua live pelo EulerStream. Não manda ela no chat nem compartilha com ninguém.</p>
+
+      <div class="btnrow two">
+        <button class="primary" id="liveConnectBtn" type="button">Conectar na live</button>
+        <button id="liveDisconnectBtn" type="button" disabled>Desconectar<small>encerrar a conexão com a live</small></button>
+      </div>
+      <p class="msg" id="liveMsg" aria-live="polite"></p>
+      <p class="sub">Espectadores agora: <strong id="viewersCount">-</strong></p>
+
+      <label>Eventos da live em tempo real</label>
+      <ul class="events" id="eventsList"></ul>
+      <p class="empty-queue" id="eventsEmpty">Nenhum evento ainda. Abre tua live no TikTok, cola a chave e toca em “Conectar na live” pra ver presentes, seguidores e curtidas chegando aqui.</p>
+
+      <div class="note"><strong>Como a live imprime:</strong> qualquer presente imprime o nome da pessoa, o @ e um agradecimento citando o presente; da capivarinha (30 moedas) pra cima, imprime a foto dela junto. Quem seguir e quem curtir 100 vezes também ganha agradecimento impresso. Deixa a impressora conectada (passo 1): sem ela, os papelzinhos esperam na fila e imprimem quando conectar.</div>
+
+      <ol class="steps">
+        <li><b>Primeiro:</b> liga a MPT-II e conecta a impressora (passo 1).</li>
+        <li><b>Depois:</b> cola tua chave do EulerStream aqui em cima.</li>
+        <li><b>Por fim:</b> abre tua live no TikTok e toca em “Conectar na live”: presente, seguidor novo e 100 curtidas imprimem sozinhos.</li>
+      </ol>
+    </section>
+
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* ---------- estado ---------- */
+  var device = null, writeChar = null, printing = false;
+  var queue = [], nextId = 1, printedCount = 0, likesAccum = 0;
+  var photoImg = null; // HTMLImageElement escolhida
+
+  var els = {
+    connectBtn:$("connectBtn"), disconnectBtn:$("disconnectBtn"), testBtn:$("testBtn"),
+    btMsg:$("btMsg"), printerDot:$("printerDot"), printerPill:$("printerPill"),
+    name:$("viewerName"), handle:$("viewerHandle"),
+    queueList:$("queueList"), queueEmpty:$("queueEmpty"),
+    statPrinted:$("statPrinted"), statQueue:$("statQueue"), statLikes:$("statLikes"),
+    coinLimit:$("coinLimit"), likeLimit:$("likeLimit"), giftCoins:$("giftCoins"),
+    giftPreset:$("giftPreset"), giftName:$("giftName"),
+    giftHint:$("giftHint"), giftBtnSub:$("giftBtnSub"),
+    likesBtnLabel:$("likesBtnLabel"), likesCount:$("likesCount"), likesGoal:$("likesGoal"), likesBar:$("likesBar"),
+    photoCanvas:$("photoCanvas"), brightness:$("brightness"), photoLabel:$("photoLabel"),
+    eulerKey:$("eulerKey"), keyStatus:$("keyStatus"),
+    tiktokHandle:$("tiktokHandle"), handleEcho:$("handleEcho"),
+    liveDot:$("liveDot"), livePill:$("livePill"),
+    liveConnectBtn:$("liveConnectBtn"), liveDisconnectBtn:$("liveDisconnectBtn"),
+    liveMsg:$("liveMsg"), viewersCount:$("viewersCount"),
+    eventsList:$("eventsList"), eventsEmpty:$("eventsEmpty")
+  };
+
+  function num(el, fallback){ var v = parseInt(el.value,10); return (isFinite(v)&&v>0)?v:fallback; }
+  function cleanHandle(h){ return (h||"").replace(/^@+/,"").trim(); }
+  function viewer(){
+    return { name:(els.name.value||"").trim()||"Espectador", handle:cleanHandle(els.handle.value)||"sem_arroba" };
+  }
+  function nowTime(){
+    var d=new Date(), p=function(n){return (n<10?"0":"")+n;};
+    return p(d.getDate())+"/"+p(d.getMonth()+1)+" "+p(d.getHours())+":"+p(d.getMinutes());
+  }
+
+  /* ---------- ESC/POS ---------- */
+  var CP850 = {"ç":0x87,"Ç":0x80,"á":0xA0,"à":0x85,"â":0x83,"ã":0xC6,"ä":0x84,
+    "é":0x82,"è":0x8A,"ê":0x88,"ë":0x89,"í":0xA1,"ì":0x8D,"î":0x8C,
+    "ó":0xA2,"ò":0x95,"ô":0x93,"õ":0xE4,"ö":0x94,"ú":0xA3,"ù":0x97,"û":0x96,"ü":0x81,"ñ":0xA4,"Ñ":0xA5};
+  function textBytes(str){
+    var out=[];
+    for(var i=0;i<str.length;i++){
+      var ch=str[i], code=str.charCodeAt(i);
+      if(code<128) out.push(code);
+      else if(CP850[ch]!=null) out.push(CP850[ch]);
+      else{
+        var flat=ch.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+        for(var j=0;j<flat.length;j++){ var c=flat.charCodeAt(j); if(c<128) out.push(c); }
+      }
+    }
+    return out;
+  }
+  function ticketHeader(){
+    return [0x1B,0x40,               // ESC @ inicializa
+            0x1B,0x74,0x02,          // ESC t 2 = CP850 (acentos)
+            0x1B,0x61,0x01];         // ESC a 1 = centralizado
+  }
+  function line(str,bold,size){
+    var out=[0x1B,0x45,bold?1:0, 0x1D,0x21,size||0];
+    return out.concat(textBytes(str),[0x0A]);
+  }
+  function ticketFooter(){
+    return line("--------------------------------",false,0)
+      .concat(line("OBRIGADO!",true,0))
+      .concat([0x1B,0x64,0x04]);     // avança 4 linhas pra rasgar
+  }
+  function buildNameTicket(job){
+    var b=ticketHeader();
+    b=b.concat(line("* LIVE DO FRZIN *",true,0));
+    b=b.concat(line("--------------------------------",false,0));
+    b=b.concat(line(job.reason,true,0));
+    b=b.concat(line(job.name.toUpperCase(),true,0x11));   // fonte dobrada
+    b=b.concat(line("@"+job.handle,false,0));
+    if(job.detail) b=b.concat(line(job.detail,false,0));
+    b=b.concat(line(nowTime(),false,0));
+    b=b.concat(ticketFooter());
+    return new Uint8Array(b);
+  }
+  function rasterBytes(canvas){
+    // GS v 0 em faixas de 128 linhas, 384px = 48 bytes por linha
+    var w=canvas.width, h=canvas.height, ctx=canvas.getContext("2d");
+    var data=ctx.getImageData(0,0,w,h).data;
+    var bytesPerRow=Math.ceil(w/8), out=[];
+    for(var y0=0;y0<h;y0+=128){
+      var band=Math.min(128,h-y0);
+      out.push(0x1D,0x76,0x30,0x00, bytesPerRow&0xFF,(bytesPerRow>>8)&0xFF, band&0xFF,(band>>8)&0xFF);
+      for(var y=y0;y<y0+band;y++){
+        for(var xb=0;xb<bytesPerRow;xb++){
+          var byte=0;
+          for(var bit=0;bit<8;bit++){
+            var x=xb*8+bit;
+            if(x<w && data[(y*w+x)*4]<128) byte|=(0x80>>bit);
+          }
+          out.push(byte);
+        }
+      }
+    }
+    return out;
+  }
+  function buildPhotoTicket(job){
+    var b=ticketHeader();
+    b=b.concat(line("* LIVE DO FRZIN *",true,0));
+    b=b.concat(line("--------------------------------",false,0));
+    b=b.concat(line(job.reason,true,0));
+    b=b.concat(line(job.name.toUpperCase(),true,0x11));
+    b=b.concat(line("@"+job.handle,false,0));
+    if(job.detail) b=b.concat(line(job.detail,false,0));
+    b=b.concat([0x0A]);
+    b=b.concat(rasterBytes(job.canvas));
+    b=b.concat([0x0A]);
+    b=b.concat(line(nowTime(),false,0));
+    b=b.concat(ticketFooter());
+    return new Uint8Array(b);
+  }
+  function buildTestTicket(){
+    var b=ticketHeader();
+    b=b.concat(line("* LIVE DO FRZIN *",true,0));
+    b=b.concat(line("FRZIN OK",true,0x11));
+    b=b.concat(line("MPT-II 58mm conectada",false,0));
+    b=b.concat(line(nowTime(),false,0));
+    b=b.concat(ticketFooter());
+    return new Uint8Array(b);
+  }
+
+  /* ---------- foto -> preto e branco pontilhado ---------- */
+  function dither(canvas){
+    var ctx=canvas.getContext("2d"), w=canvas.width, h=canvas.height;
+    var img=ctx.getImageData(0,0,w,h), d=img.data;
+    var gray=new Float32Array(w*h), adjust=parseInt(els.brightness.value,10)||0;
+    for(var i=0;i<w*h;i++){
+      gray[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2]+adjust;
+    }
+    for(var y=0;y<h;y++){
+      for(var x=0;x<w;x++){
+        var idx=y*w+x, old=gray[idx], val=old<128?0:255, err=old-val;
+        gray[idx]=val;
+        if(x+1<w) gray[idx+1]+=err*7/16;
+        if(y+1<h){
+          if(x>0) gray[idx+w-1]+=err*3/16;
+          gray[idx+w]+=err*5/16;
+          if(x+1<w) gray[idx+w+1]+=err*1/16;
+        }
+      }
+    }
+    for(var k=0;k<w*h;k++){ d[k*4]=d[k*4+1]=d[k*4+2]=gray[k]; d[k*4+3]=255; }
+    ctx.putImageData(img,0,0);
+  }
+  function makePhotoCanvas(name,img){
+    var canvas=document.createElement("canvas");
+    canvas.width=384; canvas.height=384;
+    var ctx=canvas.getContext("2d");
+    ctx.fillStyle="#fff"; ctx.fillRect(0,0,384,384);
+    if(img){
+      var s=Math.min(img.naturalWidth,img.naturalHeight);
+      var sx=(img.naturalWidth-s)/2, sy=(img.naturalHeight-s)/2;
+      ctx.drawImage(img,sx,sy,s,s,0,0,384,384);
+    }else{
+      // sem foto: iniciais num círculo, pra testar o formato
+      var parts=name.trim().split(/\s+/), initials=(parts[0][0]||"F")+((parts[1]||"")[0]||"");
+      ctx.fillStyle="#333"; ctx.beginPath(); ctx.arc(192,182,130,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle="#fff"; ctx.font="bold 120px system-ui,sans-serif";
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText(initials.toUpperCase(),192,190);
+      ctx.fillStyle="#333"; ctx.font="bold 30px system-ui,sans-serif";
+      ctx.fillText("SEM FOTO AINDA",192,348);
+    }
+    dither(canvas);
+    return canvas;
+  }
+
+  /* ---------- prévia do papel ---------- */
+  function showPreview(job){
+    $("paperEmpty").classList.add("hidden");
+    $("paperBody").classList.remove("hidden");
+    $("paperReason").textContent=job.reason;
+    $("paperName").textContent=job.name;
+    $("paperHandle").textContent="@"+job.handle+(job.detail?" - "+job.detail:"");
+    $("paperTime").textContent=nowTime();
+    var img=$("paperImg");
+    if(job.canvas){ img.src=job.canvas.toDataURL("image/png"); img.classList.remove("hidden"); }
+    else{ img.classList.add("hidden"); img.removeAttribute("src"); }
+  }
+
+  /* ---------- fila ---------- */
+  var STATUS={wait:["Na fila","st-wait"],printing:["Imprimindo…","st-print"],done:["Impresso","st-done"],error:["Erro","st-err"]};
+  function renderQueue(){
+    els.queueList.innerHTML="";
+    queue.forEach(function(job){
+      var li=document.createElement("li");
+      var grow=document.createElement("div"); grow.className="grow";
+      var t=document.createElement("div"); t.className="t"; t.textContent=job.name+" (@"+job.handle+")";
+      var s=document.createElement("div"); s.className="s";
+      s.textContent=job.reason+(job.detail?" - "+job.detail:"")+(job.errorMsg?" — "+job.errorMsg:"");
+      grow.appendChild(t); grow.appendChild(s);
+      var st=document.createElement("span");
+      st.className="status "+STATUS[job.status][1]; st.textContent=STATUS[job.status][0];
+      li.appendChild(grow); li.appendChild(st);
+      if(job.status==="wait"||job.status==="error"){
+        var rm=document.createElement("button");
+        rm.type="button"; rm.className="icon-btn"; rm.textContent="✕";
+        rm.setAttribute("aria-label","Tirar da fila");
+        rm.addEventListener("click",function(){
+          queue=queue.filter(function(j){return j.id!==job.id;}); renderQueue();
+        });
+        li.appendChild(rm);
+      }
+      els.queueList.appendChild(li);
+    });
+    els.queueEmpty.classList.toggle("hidden",queue.length>0);
+    els.statPrinted.textContent=printedCount;
+    els.statQueue.textContent=queue.filter(function(j){return j.status==="wait"||j.status==="printing";}).length;
+    els.statLikes.textContent=likesAccum;
+  }
+  function enqueue(job){
+    job.id=nextId++; job.status="wait";
+    queue.push(job); showPreview(job); renderQueue(); processQueue();
+  }
+  function sleep(ms){ return new Promise(function(r){setTimeout(r,ms);}); }
+
+  async function sendBytes(bytes){
+    var chunk=64;
+    for(var off=0;off<bytes.length;off+=chunk){
+      var part=bytes.slice(off,off+chunk);
+      try{
+        if(writeChar.properties.writeWithoutResponse && writeChar.writeValueWithoutResponse){
+          await writeChar.writeValueWithoutResponse(part);
+        }else{
+          await writeChar.writeValue(part);
+        }
+      }catch(e){
+        if(chunk>20){ chunk=20; off-=64; continue; } // tenta pacotes menores
+        throw e;
+      }
+      await sleep(18);
+    }
+  }
+  async function processQueue(){
+    if(printing||!writeChar) return;
+    var job=queue.filter(function(j){return j.status==="wait";})[0];
+    if(!job) return;
+    printing=true; job.status="printing"; renderQueue(); showPreview(job);
+    try{
+      var bytes = job.type==="photo" ? buildPhotoTicket(job)
+                : job.type==="test"  ? buildTestTicket()
+                : buildNameTicket(job);
+      await sendBytes(bytes);
+      job.status="done"; printedCount++;
+    }catch(e){
+      job.status="error";
+      job.errorMsg="não consegui enviar pra impressora. Confere se ela está ligada e perto, e conecta de novo.";
+    }
+    printing=false; renderQueue(); processQueue();
+  }
+
+  /* ---------- Bluetooth ---------- */
+  var PRINTER_SERVICES=[0x18F0,0xFF00,0xFFE0,0xFF10,0x1800,0x1801,
+    "000018f0-0000-1000-8000-00805f9b34fb","0000ff00-0000-1000-8000-00805f9b34fb",
+    "49535343-fe7d-4ae5-8fa9-9fafd205e455"];
+  function setBt(msg,kind){
+    els.btMsg.textContent=msg||"";
+    els.btMsg.className="msg"+(kind?" "+kind:"");
+  }
+  function setConnected(on,label){
+    els.printerDot.classList.toggle("on",on);
+    els.printerPill.textContent=on?("Impressora: "+(label||"conectada")):"Impressora: desconectada";
+    els.connectBtn.disabled=on;
+    els.connectBtn.textContent=on?"Impressora conectada":"Conectar impressora";
+    els.disconnectBtn.disabled=!on;
+    els.testBtn.disabled=!on;
+  }
+  async function connect(){
+    if(!navigator.bluetooth){
+      setBt("Este navegador não tem Web Bluetooth. Abre esta página no Chrome do Android pra conectar a impressora. Os testes e a prévia funcionam mesmo assim.","err");
+      return;
+    }
+    try{
+      setBt("Procurando… escolhe a tua MPT-II na lista que abrir.");
+      device=await navigator.bluetooth.requestDevice({
+        acceptAllDevices:true,
+        optionalServices:PRINTER_SERVICES
+      });
+      device.addEventListener("gattserverdisconnected",function(){
+        writeChar=null; setConnected(false);
+        setBt("A impressora desconectou. Liga ela de novo e toca em Conectar.","err");
+      });
+      var server=await device.gatt.connect();
+      var services=await server.getPrimaryServices();
+      var found=null;
+      for(var i=0;i<services.length&&!found;i++){
+        var chars=await services[i].getCharacteristics();
+        for(var j=0;j<chars.length;j++){
+          if(chars[j].properties.write||chars[j].properties.writeWithoutResponse){ found=chars[j]; break; }
+        }
+      }
+      if(!found){
+        setBt("Conectei no aparelho, mas não achei o canal de impressão. Pode ser que essa MPT-II seja Bluetooth clássico, que o navegador não alcança — aí o caminho é o aplicativo Android na etapa seguinte.","err");
+        if(device.gatt.connected) device.gatt.disconnect();
+        return;
+      }
+      writeChar=found;
+      setConnected(true,device.name||"MPT-II");
+      setBt("Conectada! Toca em “Teste rápido” pra ver sair o primeiro papelzinho. O que estiver na fila imprime em seguida.","ok");
+      processQueue();
+    }catch(e){
+      if(e&&e.name==="NotFoundError"){
+        setBt("Nenhuma impressora escolhida. Se a MPT-II não apareceu na lista, ela pode ser Bluetooth clássico — limitação do modelo no navegador. Confere se ela está ligada e tenta de novo.","err");
+      }else if(e&&e.name==="SecurityError"){
+        setBt("O navegador bloqueou o Bluetooth aqui. Abre a página direto no Chrome do Android e tenta de novo.","err");
+      }else{
+        setBt("Não deu pra conectar ("+((e&&e.message)||"erro desconhecido")+"). Confere se a impressora está ligada, perto do celular, e tenta de novo.","err");
+      }
+    }
+  }
+  els.connectBtn.addEventListener("click",connect);
+  els.disconnectBtn.addEventListener("click",function(){
+    if(device&&device.gatt&&device.gatt.connected) device.gatt.disconnect();
+    writeChar=null; setConnected(false); setBt("Desconectada.");
+  });
+  els.testBtn.addEventListener("click",function(){
+    enqueue({type:"test",name:"FRZIN OK",handle:cleanHandle(els.tiktokHandle.value)||"frzin_oficial",
+             reason:"Teste de conexão",detail:"MPT-II 58mm"});
+  });
+
+  /* ---------- ações do simulador ---------- */
+  function enqueueName(reason,detail){
+    var v=viewer();
+    enqueue({type:"name",name:v.name,handle:v.handle,reason:reason,detail:detail||""});
+  }
+  function enqueuePhoto(reason,detail){
+    var v=viewer();
+    enqueue({type:"photo",name:v.name,handle:v.handle,reason:reason,detail:detail||"",
+             canvas:makePhotoCanvas(v.name,photoImg)});
+  }
+  function enqueueGift(giftName, coins){
+    var limit=num(els.coinLimit,30);
+    var reason="Obrigado: "+giftName+"!";
+    var detail=giftName+" - "+coins+(coins===1?" moeda":" moedas");
+    if(coins>=limit) enqueuePhoto(reason,detail);
+    else enqueueName(reason,detail);
+  }
+  $("roseBtn").addEventListener("click",function(){ enqueueGift("Rosinha",1); });
+  $("followBtn").addEventListener("click",function(){
+    enqueueName("Obrigado por seguir!","Novo seguidor");
+  });
+  $("likesBtn").addEventListener("click",function(){
+    var goal=num(els.likeLimit,100);
+    enqueueName("Obrigado pelas curtidas!",goal+" curtidas");
+  });
+  $("giftBtn").addEventListener("click",function(){
+    enqueueGift((els.giftName.value||"").trim()||"Presente", num(els.giftCoins,30));
+  });
+  $("tapLikesBtn").addEventListener("click",function(){
+    likesAccum+=10;
+    var goal=num(els.likeLimit,100);
+    while(likesAccum>=goal){
+      likesAccum-=goal;
+      enqueueName("Obrigado pelas curtidas!",goal+" curtidas");
+    }
+    refreshSettings(); renderQueue();
+  });
+
+  var FAKE=[["Maria Clara","mariaclara.oficial"],["João Pedro","joaopedro.ofc"],
+    ["Ana Beatriz","anabia.silva"],["Lucas Gabriel","lucasg.play"],["Juliana Costa","ju.costa"],
+    ["Pedro Henrique","pedroh.santos"],["Camila Rocha","camila.rocha"],["Rafael Lima","rafa.lima10"]];
+  $("randomBtn").addEventListener("click",function(){
+    var f=FAKE[Math.floor(Math.random()*FAKE.length)];
+    els.name.value=f[0]; els.handle.value=f[1];
+  });
+
+  /* ---------- foto escolhida ---------- */
+  $("photoInput").addEventListener("change",function(ev){
+    var file=ev.target.files&&ev.target.files[0];
+    if(!file) return;
+    var url=URL.createObjectURL(file), img=new Image();
+    img.onload=function(){
+      photoImg=img;
+      els.photoLabel.textContent="Foto pronta: "+file.name+" (toca pra trocar)";
+      // mostra na prévia como ela vai sair
+      var v=viewer();
+      showPreview({reason:"Prévia da foto",name:v.name,handle:v.handle,detail:"",
+                   canvas:makePhotoCanvas(v.name,photoImg)});
+    };
+    img.onerror=function(){ els.photoLabel.textContent="Não consegui abrir essa foto. Tenta outra."; };
+    img.src=url;
+  });
+  els.brightness.addEventListener("input",function(){
+    if(!photoImg) return;
+    var v=viewer();
+    showPreview({reason:"Prévia da foto",name:v.name,handle:v.handle,detail:"",
+                 canvas:makePhotoCanvas(v.name,photoImg)});
+  });
+
+  /* ---------- configurações ---------- */
+  function refreshSettings(){
+    var limit=num(els.coinLimit,30), goal=num(els.likeLimit,100), coins=num(els.giftCoins,30);
+    var gname=(els.giftName.value||"").trim()||"Presente";
+    els.likesBtnLabel.textContent="Curtiu "+goal+" vezes";
+    els.likesGoal.textContent=goal;
+    els.likesCount.textContent=likesAccum;
+    els.likesBar.style.width=Math.min(100,likesAccum/goal*100)+"%";
+    els.giftBtnSub.textContent=coins>=limit
+      ? "imprime nome, @, agradecimento e a foto"
+      : "imprime nome, @ e agradecimento, sem foto";
+    els.giftHint.textContent=coins>=limit
+      ? gname+" ("+coins+" moedas) atinge o limite da foto ("+limit+" moedas; o padrão é a capivarinha, 30): imprime o nome, o @, o agradecimento pelo presente e a foto da pessoa."
+      : gname+" ("+coins+(coins===1?" moeda":" moedas")+") fica abaixo do limite da foto ("+limit+" moedas; o padrão é a capivarinha, 30): imprime o nome, o @ e o agradecimento pelo presente, sem foto.";
+    if(els.handleEcho) els.handleEcho.textContent=cleanHandle(els.tiktokHandle.value)||"frzin_oficial";
+  }
+  var PRESETS={rosinha:["Rosinha",1],capivarinha:["Capivarinha",30],maior:["Presente maior",150]};
+  els.giftPreset.addEventListener("change",function(){
+    var preset=PRESETS[els.giftPreset.value];
+    if(preset){ els.giftName.value=preset[0]; els.giftCoins.value=preset[1]; }
+    refreshSettings();
+  });
+  [els.giftName,els.giftCoins].forEach(function(el){
+    el.addEventListener("input",function(){ els.giftPreset.value="custom"; refreshSettings(); });
+  });
+  [els.coinLimit,els.likeLimit,els.tiktokHandle].forEach(function(el){
+    el.addEventListener("input",refreshSettings);
+  });
+  els.eulerKey.addEventListener("input",function(){
+    els.keyStatus.textContent=els.eulerKey.value.trim()
+      ? "Chave preenchida. Toca em “Conectar na live” pra ligar no @"+(cleanHandle(els.tiktokHandle.value)||"frzin_oficial")+"."
+      : "A chave fica só nesta tela, neste aparelho, e é usada só pra conectar na tua live pelo EulerStream. Não manda ela no chat nem compartilha com ninguém.";
+  });
+  $("toggleKey").addEventListener("click",function(){
+    els.eulerKey.type=els.eulerKey.type==="password"?"text":"password";
+  });
+  $("clearBtn").addEventListener("click",function(){
+    queue=queue.filter(function(j){return j.status!=="done";}); renderQueue();
+  });
+
+
+  /* ---------- live de verdade (EulerStream) ----------
+     O servidor entrega os eventos já decodificados em JSON
+     (features.rawMessages=false), com os mesmos campos do SDK. */
+  var liveWs=null, liveConfig=null, liveManualClose=false, liveAttempts=0,
+      liveReconnectTimer=null, liveGotMessage=false, liveBinaryWarned=false;
+  var seenMsgIds={}, followedUsers={}, likesByUser={};
+
+  function setLiveMsg(msg,kind){
+    els.liveMsg.textContent=msg||"";
+    els.liveMsg.className="msg"+(kind?" "+kind:"");
+  }
+  function setLiveStatus(state,label){
+    els.liveDot.className="dot"+(state==="on"?" on":state==="wait"?" wait":"");
+    els.livePill.textContent=label;
+    var busy=(state==="on"||state==="wait");
+    els.liveConnectBtn.disabled=busy;
+    els.liveConnectBtn.textContent=state==="on"?"Live conectada":state==="wait"?"Conectando…":"Conectar na live";
+    els.liveDisconnectBtn.disabled=!busy;
+  }
+  function addLiveEvent(text){
+    var li=document.createElement("li");
+    var t=document.createElement("span"); t.className="etime"; t.textContent=nowTime();
+    li.appendChild(t); li.appendChild(document.createTextNode(text));
+    els.eventsList.insertBefore(li,els.eventsList.firstChild);
+    while(els.eventsList.children.length>40) els.eventsList.removeChild(els.eventsList.lastChild);
+    els.eventsEmpty.classList.add("hidden");
+  }
+  function firstStr(){
+    for(var i=0;i<arguments.length;i++){
+      var v=arguments[i];
+      if(typeof v==="string"&&v.trim()) return v.trim();
+      if(typeof v==="number"&&isFinite(v)) return String(v);
+    }
+    return "";
+  }
+  function numVal(v){
+    if(v&&typeof v==="object"&&"low" in v) return v.low>>>0;
+    var n=Number(v); return isFinite(n)?n:0;
+  }
+  function pickAvatar(u){
+    var cands=[u.profilePictureUrl,u.avatarUrl,u.profilePicture,u.avatarThumb,
+               u.avatarMedium,u.avatarLarge,u.avatar];
+    for(var i=0;i<cands.length;i++){
+      var c=cands[i];
+      if(typeof c==="string"&&c) return c;
+      if(c&&typeof c==="object"){
+        var list=c.urlList||c.url_list||c.urls||[];
+        if(list&&list[0]) return list[0];
+        if(typeof c.url==="string"&&c.url) return c.url;
+      }
+    }
+    return "";
+  }
+  function extractUser(data){
+    var u=data.user||data.sender||{};
+    var handle=cleanHandle(firstStr(u.uniqueId,u.unique_id,u.username))||"sem_arroba";
+    return {
+      name:firstStr(u.nickname,u.nickName,u.displayName,u.uniqueId)||"Espectador",
+      handle:handle,
+      avatar:pickAvatar(u)
+    };
+  }
+  function enqueueFor(user,type,reason,detail,canvas){
+    enqueue({type:type,name:user.name,handle:user.handle,reason:reason,detail:detail||"",canvas:canvas||null});
+  }
+  function loadAvatarCanvas(url,name,cb){
+    var settled=false;
+    var done=function(canvas,failed){ if(!settled){ settled=true; cb(canvas,failed); } };
+    var img=new Image();
+    img.crossOrigin="anonymous";
+    img.onload=function(){
+      try{ done(makePhotoCanvas(name,img),false); }
+      catch(e){ done(makePhotoCanvas(name,null),true); }
+    };
+    img.onerror=function(){ done(makePhotoCanvas(name,null),true); };
+    setTimeout(function(){ done(makePhotoCanvas(name,null),true); },8000);
+    img.src=url;
+  }
+  function findViewerCount(obj,depth){
+    if(!obj||typeof obj!=="object"||depth>4) return 0;
+    var keys=["userCount","viewerCount","user_count","viewer_count","totalUser"];
+    for(var k=0;k<keys.length;k++){
+      var direct=numVal(obj[keys[k]]);
+      if(direct>0) return direct;
+    }
+    for(var prop in obj){
+      if(obj[prop]&&typeof obj[prop]==="object"){
+        var found=findViewerCount(obj[prop],depth+1);
+        if(found>0) return found;
+      }
+    }
+    return 0;
+  }
+  function alreadySeen(data){
+    var id=firstStr(data.msgId,data.messageId,
+      data.common&&(data.common.msgId||data.common.messageId));
+    if(!id) return false;
+    if(seenMsgIds[id]) return true;
+    seenMsgIds[id]=true;
+    if(Object.keys(seenMsgIds).length>500) seenMsgIds={};
+    return false;
+  }
+
+  function handleGift(data){
+    if(alreadySeen(data)) return;
+    var user=extractUser(data);
+    var gd=data.giftDetails||data.gift||data.extendedGiftInfo||{};
+    var giftName=firstStr(gd.giftName,gd.name,data.giftName)||"Presente";
+    var coinsEach=numVal(gd.diamondCount||gd.diamond_count||data.diamondCount);
+    var repeat=Math.max(1,numVal(data.repeatCount||data.comboCount||1));
+    var giftType=numVal(gd.giftType||data.giftType);
+    var repeatEnd=(data.repeatEnd===true||data.repeatEnd===1||data.isCompleted===true);
+    if(giftType===1&&!repeatEnd){
+      addLiveEvent(user.name+" (@"+user.handle+") está mandando "+giftName+" em sequência (x"+repeat+")… espero terminar pra imprimir uma vez só.");
+      return;
+    }
+    var total=coinsEach*repeat;
+    var reason="Obrigado: "+giftName+"!";
+    var detail=giftName+(repeat>1?" x"+repeat:"")+" - "+total+(total===1?" moeda":" moedas");
+    var limit=num(els.coinLimit,30);
+    if(coinsEach>=limit){
+      addLiveEvent(user.name+" (@"+user.handle+") mandou "+giftName+" ("+total+" moedas) - imprimindo com a foto.");
+      if(user.avatar){
+        loadAvatarCanvas(user.avatar,user.name,function(canvas,failed){
+          if(failed) addLiveEvent("A foto de "+user.name+" não carregou; imprimi as iniciais no lugar.");
+          enqueueFor(user,"photo",reason,detail,canvas);
+        });
+      }else{
+        enqueueFor(user,"photo",reason,detail,makePhotoCanvas(user.name,null));
+      }
+    }else{
+      addLiveEvent(user.name+" (@"+user.handle+") mandou "+giftName+" ("+total+(total===1?" moeda":" moedas")+") - imprimindo o nome com o agradecimento.");
+      enqueueFor(user,"name",reason,detail,null);
+    }
+  }
+  function handleFollow(data){
+    var user=extractUser(data);
+    if(followedUsers[user.handle]) return;
+    followedUsers[user.handle]=true;
+    addLiveEvent(user.name+" (@"+user.handle+") começou a seguir - imprimindo o agradecimento.");
+    enqueueFor(user,"name","Obrigado por seguir!","Novo seguidor",null);
+  }
+  function handleLike(data){
+    var user=extractUser(data);
+    var count=numVal(data.likeCount)||1;
+    var goal=num(els.likeLimit,100);
+    var acc=(likesByUser[user.handle]||0)+count;
+    addLiveEvent(user.name+" (@"+user.handle+") curtiu +"+count+" (juntou "+Math.min(acc,goal)+" de "+goal+").");
+    while(acc>=goal){
+      acc-=goal;
+      addLiveEvent(user.name+" completou "+goal+" curtidas - imprimindo o nome agradecendo.");
+      enqueueFor(user,"name","Obrigado pelas curtidas!",goal+" curtidas",null);
+    }
+    likesByUser[user.handle]=acc;
+  }
+  function handleLiveEvent(env){
+    if(!env||typeof env!=="object") return;
+    if(Array.isArray(env)){ env.forEach(handleLiveEvent); return; }
+    if(Array.isArray(env.messages)){ env.messages.forEach(handleLiveEvent); return; }
+    if(Array.isArray(env.events)){ env.events.forEach(handleLiveEvent); return; }
+    var data=env.data||env.payload||env.message||env;
+    if(typeof data==="string"){ try{ data=JSON.parse(data); }catch(e){ return; } }
+    if(Array.isArray(data)){ data.forEach(handleLiveEvent); return; }
+    if(data&&Array.isArray(data.messages)){ data.messages.forEach(handleLiveEvent); return; }
+    if(!data||typeof data!=="object") return;
+
+    var type=firstStr(env.type,env.event,env.method,env.messageType,env.name,data.type).toLowerCase();
+    var user;
+
+    if(type.indexOf("roominfo")>=0||type.indexOf("room_info")>=0||env.roomInfo||data.roomInfo){
+      var vc=findViewerCount(env,0);
+      if(vc>0) els.viewersCount.textContent=vc;
+      addLiveEvent("Conectado na live do @"+(liveConfig?liveConfig.handle:"")+". Esperando presentes, seguidores e curtidas…");
+      return;
+    }
+    if(type.indexOf("gift")>=0||data.giftDetails||data.giftId){ handleGift(data); return; }
+    if(type.indexOf("like")>=0||data.likeCount!=null){ handleLike(data); return; }
+    if(type.indexOf("follow")>=0){ handleFollow(data); return; }
+    if(type.indexOf("social")>=0||data.displayType!=null){
+      var displayType=firstStr(data.displayType,
+        data.common&&(data.common.displayType||data.common.displayText));
+      var isFollow=displayType?/follow/i.test(displayType):numVal(data.action)===1;
+      if(isFollow){ handleFollow(data); return; }
+      user=extractUser(data);
+      addLiveEvent(user.name+" (@"+user.handle+") compartilhou a live.");
+      return;
+    }
+    if(type.indexOf("chat")>=0||typeof data.comment==="string"){
+      user=extractUser(data);
+      addLiveEvent(user.name+": "+String(data.comment||"").slice(0,90));
+      return;
+    }
+    if(type.indexOf("roomuser")>=0||type.indexOf("room_user")>=0||type.indexOf("viewer")>=0){
+      var count=findViewerCount(data,0);
+      if(count>0) els.viewersCount.textContent=count;
+      return;
+    }
+    if(type.indexOf("member")>=0||type.indexOf("join")>=0){
+      user=extractUser(data);
+      if(numVal(data.action)!==3) addLiveEvent(user.name+" (@"+user.handle+") entrou na live.");
+      return;
+    }
+    if(type.indexOf("subscribe")>=0){
+      user=extractUser(data);
+      addLiveEvent(user.name+" (@"+user.handle+") virou assinante da live.");
+      return;
+    }
+    if(type.indexOf("control")>=0||type.indexOf("streamend")>=0||type.indexOf("stream_end")>=0){
+      addLiveEvent("A live foi encerrada no TikTok.");
+      return;
+    }
+    var viewers=findViewerCount(data,0);
+    if(viewers>0) els.viewersCount.textContent=viewers;
+  }
+
+  function liveCloseMessage(code){
+    switch(code){
+      case 4404: return "O @"+liveConfig.handle+" não está ao vivo agora. Abre a live no TikTok primeiro e toca em “Conectar na live” de novo.";
+      case 4401: return "O EulerStream recusou a chave. Confere se colou a chave inteira, sem espaço no começo ou no fim.";
+      case 4403: return "Essa chave não tem permissão pra conectar nessa live. Confere o plano e as permissões no EulerStream.";
+      case 4400: return "O EulerStream não aceitou a conexão. Confere o @ e a chave e tenta de novo.";
+      case 4429: return "Muitas conexões ao mesmo tempo nessa chave. Espera um pouco e tenta de novo.";
+      case 4005: return "A live terminou. Quando abrir outra, toca em “Conectar na live”.";
+      default: return "A conexão com a live caiu (código "+code+").";
+    }
+  }
+  function connectLiveSocket(){
+    var url="wss://ws.eulerstream.com?uniqueId="+encodeURIComponent(liveConfig.handle)
+      +"&apiKey="+encodeURIComponent(liveConfig.key)
+      +"&schemaVersion=v1&features.bundleEvents=false&features.rawMessages=false&features.syntheticPresence=false";
+    liveGotMessage=false;
+    setLiveStatus("wait","Live do TikTok: conectando…");
+    setLiveMsg("Conectando na live do @"+liveConfig.handle+"…");
+    var ws;
+    try{ ws=new WebSocket(url); }
+    catch(e){
+      setLiveStatus("off","Live do TikTok: desconectada");
+      setLiveMsg("Não consegui abrir a conexão com o EulerStream neste navegador.","err");
+      return;
+    }
+    liveWs=ws;
+    ws.binaryType="arraybuffer";
+    ws.onopen=function(){
+      if(liveWs!==ws) return;
+      setLiveMsg("Conexão aberta, esperando a confirmação da live…");
+    };
+    ws.onmessage=function(ev){
+      if(liveWs!==ws) return;
+      if(!liveGotMessage){
+        liveGotMessage=true; liveAttempts=0;
+        setLiveStatus("on","Live conectada: @"+liveConfig.handle);
+        setLiveMsg("Live conectada! Presente, seguidor novo e 100 curtidas já imprimem sozinhos.","ok");
+      }
+      var text=null;
+      if(typeof ev.data==="string") text=ev.data;
+      else if(ev.data instanceof ArrayBuffer){
+        try{ text=new TextDecoder().decode(ev.data); }catch(e){ text=null; }
+      }
+      if(text==null){
+        if(!liveBinaryWarned){
+          liveBinaryWarned=true;
+          addLiveEvent("Chegou um evento em formato que não consegui ler; os próximos eu tento de novo.");
+        }
+        return;
+      }
+      try{ handleLiveEvent(JSON.parse(text)); }
+      catch(e){ /* frame que não é JSON de evento: ignora */ }
+    };
+    ws.onerror=function(){ /* o onclose logo em seguida explica o motivo */ };
+    ws.onclose=function(ev){
+      if(liveWs!==ws) return;
+      liveWs=null;
+      if(liveManualClose){
+        setLiveStatus("off","Live do TikTok: desconectada");
+        els.viewersCount.textContent="-";
+        setLiveMsg("Desconectado da live.");
+        return;
+      }
+      var retryable=[1006,1011,4006,4408,4429,4500,4555,4556,4557].indexOf(ev.code)>=0;
+      if(retryable&&liveAttempts<5){
+        liveAttempts++;
+        var delay=Math.min(30,Math.pow(2,liveAttempts))*1000;
+        setLiveStatus("wait","Live do TikTok: reconectando…");
+        setLiveMsg(liveCloseMessage(ev.code)+" Tentando reconectar ("+liveAttempts+" de 5) em "+(delay/1000)+"s…","err");
+        addLiveEvent("Conexão caiu; tentando reconectar ("+liveAttempts+" de 5).");
+        liveReconnectTimer=setTimeout(connectLiveSocket,delay);
+        return;
+      }
+      setLiveStatus("off","Live do TikTok: desconectada");
+      els.viewersCount.textContent="-";
+      var msg=liveCloseMessage(ev.code);
+      if(retryable) msg+=" Tentei reconectar 5 vezes e não deu; confere tua internet e se a live continua aberta, depois toca em “Conectar na live”.";
+      setLiveMsg(msg,"err");
+      addLiveEvent(msg);
+    };
+  }
+  els.liveConnectBtn.addEventListener("click",function(){
+    var key=els.eulerKey.value.trim();
+    var handle=cleanHandle(els.tiktokHandle.value);
+    if(!handle){
+      setLiveMsg("Escreve teu @ do TikTok aqui em cima primeiro.","err");
+      els.tiktokHandle.focus(); return;
+    }
+    if(!key){
+      setLiveMsg("Cola tua chave do EulerStream primeiro — sem ela não dá pra conectar na live. Ela fica só nesta tela, neste aparelho.","err");
+      els.eulerKey.focus(); return;
+    }
+    liveConfig={handle:handle,key:key};
+    liveManualClose=false; liveAttempts=0; liveBinaryWarned=false;
+    if(liveReconnectTimer){ clearTimeout(liveReconnectTimer); liveReconnectTimer=null; }
+    connectLiveSocket();
+  });
+  els.liveDisconnectBtn.addEventListener("click",function(){
+    liveManualClose=true;
+    if(liveReconnectTimer){ clearTimeout(liveReconnectTimer); liveReconnectTimer=null; }
+    if(liveWs){ try{ liveWs.close(1000); }catch(e){} liveWs=null; }
+    setLiveStatus("off","Live do TikTok: desconectada");
+    els.viewersCount.textContent="-";
+    setLiveMsg("Desconectado da live.");
+  });
+
+  refreshSettings(); renderQueue();
+})();
+</script>
+</body>
+</html>
